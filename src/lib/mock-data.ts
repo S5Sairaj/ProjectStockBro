@@ -1,0 +1,51 @@
+export type Stock = {
+  symbol: string;
+  name: string;
+  exchange: string;
+  marketCap: string;
+  peRatio: number | null;
+  dividendYield: number | null;
+  analystConsensus: 'Buy' | 'Hold' | 'Sell';
+};
+
+export const mockStocks: Stock[] = [
+  { symbol: 'AAPL', name: 'Apple Inc.', exchange: 'NASDAQ', marketCap: '3.2T', peRatio: 32.5, dividendYield: 0.5, analystConsensus: 'Buy' },
+  { symbol: 'GOOGL', name: 'Alphabet Inc.', exchange: 'NASDAQ', marketCap: '2.1T', peRatio: 27.1, dividendYield: null, analystConsensus: 'Buy' },
+  { symbol: 'MSFT', name: 'Microsoft Corporation', exchange: 'NASDAQ', marketCap: '3.1T', peRatio: 37.8, dividendYield: 0.7, analystConsensus: 'Buy' },
+  { symbol: 'AMZN', name: 'Amazon.com, Inc.', exchange: 'NASDAQ', marketCap: '1.9T', peRatio: 51.4, dividendYield: null, analystConsensus: 'Hold' },
+  { symbol: 'TSLA', name: 'Tesla, Inc.', exchange: 'NASDAQ', marketCap: '580B', peRatio: 45.2, dividendYield: null, analystConsensus: 'Hold' },
+  { symbol: 'NVDA', name: 'NVIDIA Corporation', exchange: 'NASDAQ', marketCap: '2.9T', peRatio: 75.9, dividendYield: 0.03, analystConsensus: 'Buy' },
+  { symbol: 'JPM', name: 'JPMorgan Chase & Co.', exchange: 'NYSE', marketCap: '570B', peRatio: 11.8, dividendYield: 2.3, analystConsensus: 'Buy' },
+  { symbol: 'V', name: 'Visa Inc.', exchange: 'NYSE', marketCap: '550B', peRatio: 30.5, dividendYield: 0.8, analystConsensus: 'Buy' },
+  { symbol: 'WMT', name: 'Walmart Inc.', exchange: 'NYSE', marketCap: '540B', peRatio: 28.1, dividendYield: 1.4, analystConsensus: 'Hold' },
+  { symbol: 'PFE', name: 'Pfizer Inc.', exchange: 'NYSE', marketCap: '160B', peRatio: 15.3, dividendYield: 5.9, analystConsensus: 'Sell' },
+];
+
+
+export function getMockHistoricalData() {
+  const data = [];
+  let price = 150 + Math.random() * 20;
+  const startDate = new Date();
+  startDate.setFullYear(startDate.getFullYear() - 1);
+
+  for (let i = 0; i < 365; i++) {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + i);
+    price += (Math.random() - 0.5) * 5;
+    if (price < 100) price = 100;
+    if (price > 250) price = 250;
+    
+    data.push({
+      date: date.toISOString().split('T')[0],
+      price: parseFloat(price.toFixed(2)),
+    });
+  }
+  return data;
+};
+
+export const mockNews = [
+    { headline: "Tech Giant Unveils New AI Chip, Stock Surges", summary: "The company's stock price jumped 15% after the announcement of a groundbreaking new AI processor, expected to dominate the market." },
+    { headline: "Quarterly Earnings Exceed Expectations", summary: "Strong sales in cloud and gaming divisions led to a record-breaking quarter, with revenue up 20% year-over-year." },
+    { headline: "Analyst Downgrades Stock to 'Hold' Amidst Regulatory Concerns", summary: "An influential market analyst has revised their recommendation from 'Buy' to 'Hold', citing potential for increased government regulation in the tech sector." },
+    { headline: "Supply Chain Issues Continue to Plague Manufacturing", summary: "Persistent global supply chain disruptions are expected to impact production targets for the next two quarters, potentially affecting profitability." },
+];
