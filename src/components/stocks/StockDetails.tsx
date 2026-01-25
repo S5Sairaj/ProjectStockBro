@@ -43,7 +43,7 @@ export function StockDetails({ stock }: StockDetailsProps) {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-3 flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
-            <h1 className="text-3xl font-bold tracking-tight">{stock.name}</h1>
+            <h2 className="text-3xl font-bold tracking-tight">{stock.name}</h2>
             <p className="text-lg text-muted-foreground">{stock.symbol}</p>
         </div>
         {user && (
