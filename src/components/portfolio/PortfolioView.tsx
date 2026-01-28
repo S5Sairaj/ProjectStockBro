@@ -12,6 +12,7 @@ import { AddStockDialog, type PortfolioItem } from "./AddStockDialog";
 import { mockStocks } from "@/lib/mock-data";
 import { collection, doc } from "firebase/firestore";
 import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
+import { useStockPrices } from "@/context/stock-price-provider";
 
 export default function PortfolioView() {
   const { user, isUserLoading: authLoading } = useUser();
@@ -19,6 +20,7 @@ export default function PortfolioView() {
   const router = useRouter();
   
   const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
+  const { prices } = useStockPrices();
 
   const portfolioQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -39,12 +41,22 @@ export default function PortfolioView() {
     deleteDocumentNonBlocking(itemRef);
   };
   
-  // A real implementation would fetch current prices from an API
-  const currentPrice = 180.50;
-  const totalMarketValue = portfolio?.reduce((acc, item) => acc + (item.shares * currentPrice), 0) || 0;
+  const portfolioWithLiveData = portfolio?.map(item => {
+    const currentPrice = prices[item.symbol]?.price ?? 0;
+    const marketValue = item.shares * currentPrice;
+    const gainLoss = marketValue - (item.shares * item.purchasePrice);
+    return {
+      ...item,
+      currentPrice,
+      marketValue,
+      gainLoss,
+    };
+  });
+
+  const totalMarketValue = portfolioWithLiveData?.reduce((acc, item) => acc + item.marketValue, 0) || 0;
   const totalCostBasis = portfolio?.reduce((acc, item) => acc + (item.shares * item.purchasePrice), 0) || 0;
   const totalGainLoss = totalMarketValue - totalCostBasis;
-  const stocksInLoss = portfolio?.filter(item => (item.shares * currentPrice) < (item.shares * item.purchasePrice));
+  const stocksInLoss = portfolioWithLiveData?.filter(item => item.gainLoss < 0);
   
   if (authLoading || portfolioLoading) {
     return (
@@ -85,11 +97,8 @@ export default function PortfolioView() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {portfolio && portfolio.length > 0 ? (
-              portfolio.map((item) => {
-                const marketValue = item.shares * currentPrice;
-                const gainLoss = marketValue - (item.shares * item.purchasePrice);
-                return (
+            {portfolioWithLiveData && portfolioWithLiveData.length > 0 ? (
+              portfolioWithLiveData.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell>
                       <div className="font-medium">{item.symbol}</div>
@@ -97,10 +106,10 @@ export default function PortfolioView() {
                     </TableCell>
                     <TableCell className="text-right">{item.shares}</TableCell>
                     <TableCell className="text-right">${item.purchasePrice.toFixed(2)}</TableCell>
-                    <TableCell className="text-right">${currentPrice.toFixed(2)}</TableCell>
-                    <TableCell className="text-right">${marketValue.toFixed(2)}</TableCell>
-                    <TableCell className={`text-right font-medium ${gainLoss >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                      {gainLoss.toFixed(2)}
+                    <TableCell className="text-right">${item.currentPrice.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">${item.marketValue.toFixed(2)}</TableCell>
+                    <TableCell className={`text-right font-medium ${item.gainLoss >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                      {item.gainLoss.toFixed(2)}
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>
@@ -121,8 +130,7 @@ export default function PortfolioView() {
                       </DropdownMenu>
                     </TableCell>
                   </TableRow>
-                )
-              })
+                ))
             ) : (
               <TableRow>
                 <TableCell colSpan={7} className="h-24 text-center">

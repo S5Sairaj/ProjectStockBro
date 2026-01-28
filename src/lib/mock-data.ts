@@ -2,6 +2,9 @@ export type Stock = {
   symbol: string;
   name: string;
   exchange: string;
+  price: number;
+  change: number;
+  changePercent: number;
   marketCap: string;
   peRatio: number | null;
   dividendYield: number | null;
@@ -9,16 +12,16 @@ export type Stock = {
 };
 
 export const mockStocks: Stock[] = [
-  { symbol: 'AAPL', name: 'Apple Inc.', exchange: 'NASDAQ', marketCap: '3.2T', peRatio: 32.5, dividendYield: 0.5, analystConsensus: 'Buy' },
-  { symbol: 'GOOGL', name: 'Alphabet Inc.', exchange: 'NASDAQ', marketCap: '2.1T', peRatio: 27.1, dividendYield: null, analystConsensus: 'Buy' },
-  { symbol: 'MSFT', name: 'Microsoft Corporation', exchange: 'NASDAQ', marketCap: '3.1T', peRatio: 37.8, dividendYield: 0.7, analystConsensus: 'Buy' },
-  { symbol: 'AMZN', name: 'Amazon.com, Inc.', exchange: 'NASDAQ', marketCap: '1.9T', peRatio: 51.4, dividendYield: null, analystConsensus: 'Hold' },
-  { symbol: 'TSLA', name: 'Tesla, Inc.', exchange: 'NASDAQ', marketCap: '580B', peRatio: 45.2, dividendYield: null, analystConsensus: 'Hold' },
-  { symbol: 'NVDA', name: 'NVIDIA Corporation', exchange: 'NASDAQ', marketCap: '2.9T', peRatio: 75.9, dividendYield: 0.03, analystConsensus: 'Buy' },
-  { symbol: 'JPM', name: 'JPMorgan Chase & Co.', exchange: 'NYSE', marketCap: '570B', peRatio: 11.8, dividendYield: 2.3, analystConsensus: 'Buy' },
-  { symbol: 'V', name: 'Visa Inc.', exchange: 'NYSE', marketCap: '550B', peRatio: 30.5, dividendYield: 0.8, analystConsensus: 'Buy' },
-  { symbol: 'WMT', name: 'Walmart Inc.', exchange: 'NYSE', marketCap: '540B', peRatio: 28.1, dividendYield: 1.4, analystConsensus: 'Hold' },
-  { symbol: 'PFE', name: 'Pfizer Inc.', exchange: 'NYSE', marketCap: '160B', peRatio: 15.3, dividendYield: 5.9, analystConsensus: 'Sell' },
+  { symbol: 'AAPL', name: 'Apple Inc.', exchange: 'NASDAQ', price: 182.43, change: 1.25, changePercent: 0.69, marketCap: '3.2T', peRatio: 32.5, dividendYield: 0.5, analystConsensus: 'Buy' },
+  { symbol: 'GOOGL', name: 'Alphabet Inc.', exchange: 'NASDAQ', price: 177.85, change: -0.52, changePercent: -0.29, marketCap: '2.1T', peRatio: 27.1, dividendYield: null, analystConsensus: 'Buy' },
+  { symbol: 'MSFT', name: 'Microsoft Corporation', exchange: 'NASDAQ', price: 427.56, change: 2.91, changePercent: 0.68, marketCap: '3.1T', peRatio: 37.8, dividendYield: 0.7, analystConsensus: 'Buy' },
+  { symbol: 'AMZN', name: 'Amazon.com, Inc.', exchange: 'NASDAQ', price: 183.63, change: -1.47, changePercent: -0.80, marketCap: '1.9T', peRatio: 51.4, dividendYield: null, analystConsensus: 'Hold' },
+  { symbol: 'TSLA', name: 'Tesla, Inc.', exchange: 'NASDAQ', price: 178.01, change: 3.11, changePercent: 1.78, marketCap: '580B', peRatio: 45.2, dividendYield: null, analystConsensus: 'Hold' },
+  { symbol: 'NVDA', name: 'NVIDIA Corporation', exchange: 'NASDAQ', price: 877.35, change: 22.81, changePercent: 2.67, marketCap: '2.9T', peRatio: 75.9, dividendYield: 0.03, analystConsensus: 'Buy' },
+  { symbol: 'JPM', name: 'JPMorgan Chase & Co.', exchange: 'NYSE', price: 198.88, change: -2.03, changePercent: -1.01, marketCap: '570B', peRatio: 11.8, dividendYield: 2.3, analystConsensus: 'Buy' },
+  { symbol: 'V', name: 'Visa Inc.', exchange: 'NYSE', price: 274.22, change: 1.98, changePercent: 0.73, marketCap: '550B', peRatio: 30.5, dividendYield: 0.8, analystConsensus: 'Buy' },
+  { symbol: 'WMT', name: 'Walmart Inc.', exchange: 'NYSE', price: 67.17, change: 0.45, changePercent: 0.68, marketCap: '540B', peRatio: 28.1, dividendYield: 1.4, analystConsensus: 'Hold' },
+  { symbol: 'PFE', name: 'Pfizer Inc.', exchange: 'NYSE', price: 28.31, change: -0.12, changePercent: -0.42, marketCap: '160B', peRatio: 15.3, dividendYield: 5.9, analystConsensus: 'Sell' },
 ];
 
 

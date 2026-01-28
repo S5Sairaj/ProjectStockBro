@@ -6,11 +6,10 @@ import { mockStocks } from '@/lib/mock-data';
 import { StockSearch } from '@/components/stocks/StockSearch';
 import { StockDetails } from '@/components/stocks/StockDetails';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BarChart, FileText, FlaskConical } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArrowRight, BarChart, FlaskConical } from 'lucide-react';
 import Link from 'next/link';
-import { Checkbox } from '../ui/checkbox';
 import { CompareStocksDialog } from './CompareStocksDialog';
+import { StockCard } from './StockCard';
 
 export default function Dashboard() {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
@@ -86,30 +85,13 @@ export default function Dashboard() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {mockStocks.slice(0, 8).map((stock) => (
-                    <div key={stock.symbol} className="relative">
-                       <div className="absolute top-2 right-2 z-10">
-                         <Checkbox 
-                            id={`compare-${stock.symbol}`}
-                            checked={stocksToCompare.some(s => s.symbol === stock.symbol)}
-                            onCheckedChange={(checked) => handleCompareSelect(stock, !!checked)}
-                         />
-                       </div>
-                      <Card className="hover:border-primary transition-colors cursor-pointer bg-card/50 h-full" onClick={() => handleStockSelect(stock)}>
-                        <CardHeader className="flex flex-row items-start justify-between pb-2">
-                          <div>
-                              <CardTitle className="text-lg font-medium">{stock.symbol}</CardTitle>
-                              <p className="text-sm text-muted-foreground truncate pt-1">{stock.name}</p>
-                          </div>
-                          <div className={`text-base font-bold ${stock.analystConsensus === 'Buy' ? 'text-green-500' : stock.analystConsensus === 'Sell' ? 'text-red-500' : 'text-yellow-500'}`}>
-                              {stock.analystConsensus === 'Buy' ? '▲' : stock.analystConsensus === 'Sell' ? '▼' : '▬'}
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="text-2xl font-bold mt-2">$175.24</div>
-                          <p className="text-xs text-green-500">+1.25 (0.72%)</p>
-                        </CardContent>
-                      </Card>
-                    </div>
+                    <StockCard 
+                      key={stock.symbol}
+                      stock={stock}
+                      handleStockSelect={handleStockSelect}
+                      handleCompareSelect={handleCompareSelect}
+                      isSelectedForCompare={stocksToCompare.some(s => s.symbol === stock.symbol)}
+                    />
                   ))}
                 </div>
               </div>

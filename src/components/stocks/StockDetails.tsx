@@ -8,6 +8,9 @@ import { useUser } from '@/firebase';
 import { useState } from 'react';
 import { AddStockDialog } from '../portfolio/AddStockDialog';
 import { PlusCircle } from 'lucide-react';
+import { useStockPrices } from '@/context/stock-price-provider';
+import { cn } from '@/lib/utils';
+import { Skeleton } from '../ui/skeleton';
 
 interface StockDetailsProps {
   stock: Stock;
@@ -16,6 +19,8 @@ interface StockDetailsProps {
 export function StockDetails({ stock }: StockDetailsProps) {
   const { user } = useUser();
   const [isAddStockDialogOpen, setIsAddStockDialogOpen] = useState(false);
+  const { prices } = useStockPrices();
+  const livePriceData = prices[stock.symbol];
 
   const details = [
     { label: 'Symbol', value: stock.symbol },
@@ -41,10 +46,22 @@ export function StockDetails({ stock }: StockDetailsProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-3 flex flex-col md:flex-row md:items-center md:justify-between">
+      <div className="lg:col-span-3 flex flex-col md:flex-row md:items-start md:justify-between">
         <div>
-            <h2 className="text-3xl font-bold tracking-tight">{stock.name}</h2>
-            <p className="text-lg text-muted-foreground">{stock.symbol}</p>
+            <h2 className="text-3xl font-bold tracking-tight">{stock.name} ({stock.symbol})</h2>
+            {livePriceData ? (
+                <div className="flex items-baseline gap-2 mt-2">
+                    <p className="text-3xl font-bold">${livePriceData.price.toFixed(2)}</p>
+                    <p className={cn(
+                        "text-lg font-medium",
+                        livePriceData.change >= 0 ? "text-green-500" : "text-red-500"
+                    )}>
+                        {livePriceData.change >= 0 ? '▲' : '▼'} {livePriceData.change.toFixed(2)} ({livePriceData.changePercent.toFixed(2)}%)
+                    </p>
+                </div>
+            ) : (
+                <Skeleton className="h-10 w-48 mt-2" />
+            )}
         </div>
         {user && (
           <>
