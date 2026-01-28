@@ -8,33 +8,18 @@ import { UserNav } from '@/components/auth/UserNav';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '../ui/skeleton';
-import { useEffect, useState } from 'react';
 
 export function Header() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const navItems = [
     { href: '/portfolio', label: 'Portfolio', icon: Briefcase },
     { href: '/strategies', label: 'Strategies', icon: FileText },
   ];
   
-  const isHomePage = pathname === '/';
-
   return (
-    <header className={cn(
-      "sticky top-0 z-50 w-full transition-colors duration-300",
-      isHomePage && !scrolled ? "bg-transparent" : "border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
-    )}>
+    <header className="sticky top-0 z-50 w-full border-b bg-secondary transition-colors duration-300">
       <div className="container flex h-16 max-w-7xl items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <BarChart3 className="h-6 w-6 text-primary" />
