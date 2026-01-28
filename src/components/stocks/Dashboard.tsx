@@ -55,7 +55,7 @@ export default function Dashboard() {
               <StockSearch stocks={mockStocks} onStockSelect={handleStockSelect} selectedStock={selectedStock} />
             </div>
             <div className="mt-8">
-                <Button size="lg" asChild className="rainbow-glow-active">
+                <Button size="lg" asChild className="white-glow-active">
                     <Link href="/signup">
                         Get Started Free
                         <ArrowRight className="ml-2 h-5 w-5" />
