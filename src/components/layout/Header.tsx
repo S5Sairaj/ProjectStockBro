@@ -19,7 +19,7 @@ export function Header() {
   ];
   
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-secondary transition-colors duration-300">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card shadow-sm transition-colors duration-300">
       <div className="container flex h-16 max-w-7xl items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <BarChart3 className="h-6 w-6 text-primary" />
