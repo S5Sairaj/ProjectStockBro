@@ -5,8 +5,7 @@ import { Briefcase, CircleUser, FileText, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { useAuth } from "@/lib/hooks/use-auth";
-import { auth } from "@/lib/firebase";
+import { useUser, useAuth } from "@/firebase";
 import {
   Avatar,
   AvatarFallback,
@@ -24,7 +23,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function UserNav() {
-  const { user } = useAuth();
+  const { user } = useUser();
+  const auth = useAuth();
   const router = useRouter();
 
   const handleSignOut = async () => {

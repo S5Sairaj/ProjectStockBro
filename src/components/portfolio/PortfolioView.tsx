@@ -1,23 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/hooks/use-auth";
+import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { getPortfolio, updatePortfolioItem, deletePortfolioItem, type PortfolioItem } from "@/lib/firestore-actions";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Skeleton } from "../ui/skeleton";
-import { AddStockDialog } from "./AddStockDialog";
+import { AddStockDialog, type PortfolioItem } from "./AddStockDialog";
 import { mockStocks } from "@/lib/mock-data";
+import { collection, doc } from "firebase/firestore";
 
 export default function PortfolioView() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading: authLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
-  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  
   const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
+
+  const portfolioQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, `users/${user.uid}/portfolio`);
+  }, [firestore, user]);
+
+  const { data: portfolio, isLoading: portfolioLoading } = useCollection<PortfolioItem>(portfolioQuery);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -25,37 +32,19 @@ export default function PortfolioView() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    if (user) {
-      const fetchPortfolio = async () => {
-        setLoading(true);
-        const items = await getPortfolio(user.uid);
-        setPortfolio(items);
-        setLoading(false);
-      };
-      fetchPortfolio();
-    }
-  }, [user]);
-
   const handleDelete = async (id: string) => {
-    await deletePortfolioItem(id);
-    setPortfolio(portfolio.filter(item => item.id !== id));
-  };
-  
-  const handleUpdate = async (values: { shares: number; purchasePrice: number }) => {
-    if (!editingItem?.id) return;
-    await updatePortfolioItem(editingItem.id, values.shares, values.purchasePrice);
-    setPortfolio(portfolio.map(item => item.id === editingItem.id ? { ...item, ...values } : item));
-    setEditingItem(null);
+    if (!user) return;
+    const itemRef = doc(firestore, `users/${user.uid}/portfolio`, id);
+    deleteDocumentNonBlocking(itemRef);
   };
   
   // A real implementation would fetch current prices from an API
   const currentPrice = 180.50;
-  const totalMarketValue = portfolio.reduce((acc, item) => acc + (item.shares * currentPrice), 0);
-  const totalCostBasis = portfolio.reduce((acc, item) => acc + (item.shares * item.purchasePrice), 0);
+  const totalMarketValue = portfolio?.reduce((acc, item) => acc + (item.shares * currentPrice), 0) || 0;
+  const totalCostBasis = portfolio?.reduce((acc, item) => acc + (item.shares * item.purchasePrice), 0) || 0;
   const totalGainLoss = totalMarketValue - totalCostBasis;
   
-  if (authLoading || loading) {
+  if (authLoading || portfolioLoading) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-12 w-full" />
@@ -85,7 +74,7 @@ export default function PortfolioView() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {portfolio.length > 0 ? (
+            {portfolio && portfolio.length > 0 ? (
               portfolio.map((item) => {
                 const marketValue = item.shares * currentPrice;
                 const gainLoss = marketValue - (item.shares * item.purchasePrice);
@@ -148,7 +137,6 @@ export default function PortfolioView() {
             setIsOpen={() => setEditingItem(null)}
             stock={mockStocks.find(s => s.symbol === editingItem.symbol)!}
             portfolioItem={editingItem}
-            onSave={handleUpdate}
         />
       )}
     </>

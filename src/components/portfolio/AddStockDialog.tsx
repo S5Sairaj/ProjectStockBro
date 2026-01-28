@@ -8,28 +8,39 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { addStockToPortfolio, type PortfolioItem } from "@/lib/firestore-actions";
-import { useAuth } from "@/lib/hooks/use-auth";
+import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import type { Stock } from "@/lib/mock-data";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { collection, doc, Timestamp } from "firebase/firestore";
 
 const formSchema = z.object({
   shares: z.coerce.number().positive({ message: "Shares must be positive." }),
   purchasePrice: z.coerce.number().positive({ message: "Price must be positive." }),
 });
 
+export type PortfolioItem = {
+  id?: string;
+  userId: string;
+  symbol: string;
+  name: string;
+  shares: number;
+  purchasePrice: number;
+  purchaseDate: Timestamp;
+};
+
 interface AddStockDialogProps {
   stock: Stock;
   portfolioItem?: PortfolioItem;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  onSave?: (values: { shares: number; purchasePrice: number }) => Promise<void>;
+  onSave?: (values: { shares: number; purchasePrice: number }) => void;
 }
 
 export function AddStockDialog({ stock, portfolioItem, isOpen, setIsOpen, onSave }: AddStockDialogProps) {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -41,22 +52,28 @@ export function AddStockDialog({ stock, portfolioItem, isOpen, setIsOpen, onSave
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
+    if (!user || !firestore) {
         toast({ variant: "destructive", title: "Not authenticated" });
         return;
     }
     setIsLoading(true);
     try {
-        if (portfolioItem && onSave) {
-            await onSave(values);
+        if (portfolioItem && portfolioItem.id) {
+            const itemRef = doc(firestore, `users/${user.uid}/portfolio`, portfolioItem.id);
+            updateDocumentNonBlocking(itemRef, {
+                shares: values.shares,
+                purchasePrice: values.purchasePrice
+            });
             toast({ title: "Success", description: `${stock.name} has been updated in your portfolio.` });
         } else {
-            await addStockToPortfolio({
+            const portfolioColRef = collection(firestore, `users/${user.uid}/portfolio`);
+            addDocumentNonBlocking(portfolioColRef, {
                 userId: user.uid,
                 symbol: stock.symbol,
                 name: stock.name,
                 shares: values.shares,
                 purchasePrice: values.purchasePrice,
+                purchaseDate: Timestamp.now(),
             });
             toast({ title: "Success", description: `${stock.name} has been added to your portfolio.` });
         }

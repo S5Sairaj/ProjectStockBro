@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/hooks/use-auth";
-import { getStrategies, deleteStrategy, type Strategy } from "@/lib/firestore-actions";
+import { useUser, useFirestore, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle, FileText, Pencil, Trash2 } from "lucide-react";
 import { Skeleton } from "../ui/skeleton";
-import { StrategyDialog } from "./StrategyDialog";
+import { StrategyDialog, type Strategy } from "./StrategyDialog";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import {
   AlertDialog,
@@ -21,15 +20,23 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { collection, doc } from "firebase/firestore";
 
 
 export default function StrategiesView() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading: authLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
-  const [strategies, setStrategies] = useState<Strategy[]>([]);
-  const [loading, setLoading] = useState(true);
+
   const [editingStrategy, setEditingStrategy] = useState<Strategy | null>(null);
   const [isNewDialogOpen, setIsNewDialogOpen] = useState(false);
+
+  const strategiesQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, `users/${user.uid}/strategies`);
+  }, [firestore, user]);
+
+  const { data: strategies, isLoading: strategiesLoading } = useCollection<Strategy>(strategiesQuery);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -37,30 +44,27 @@ export default function StrategiesView() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    if (user) {
-      const fetchStrategies = async () => {
-        setLoading(true);
-        const items = await getStrategies(user.uid);
-        setStrategies(items.sort((a,b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
-        setLoading(false);
-      };
-      fetchStrategies();
-    }
-  }, [user]);
-
   const handleDelete = async (id: string) => {
-    await deleteStrategy(id);
-    setStrategies(strategies.filter(s => s.id !== id));
+    if (!user) return;
+    const strategyRef = doc(firestore, `users/${user.uid}/strategies`, id);
+    deleteDocumentNonBlocking(strategyRef);
   };
   
-  if (authLoading) {
-    return <Skeleton className="h-48 w-full" />;
+  if (authLoading || strategiesLoading) {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-48 w-full" />
+        </div>
+    );
   }
   
   if (!user) {
     return null;
   }
+
+  const sortedStrategies = strategies ? [...strategies].sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()) : [];
   
   return (
     <>
@@ -74,15 +78,9 @@ export default function StrategiesView() {
         </Button>
       </div>
 
-      {loading ? (
+      {sortedStrategies.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-48 w-full" />
-        </div>
-      ) : strategies.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {strategies.map((strategy) => (
+          {sortedStrategies.map((strategy) => (
             <Card key={strategy.id} className="flex flex-col">
               <CardHeader>
                 <CardTitle>{strategy.title}</CardTitle>
@@ -133,14 +131,14 @@ export default function StrategiesView() {
       <StrategyDialog
         isOpen={isNewDialogOpen}
         setIsOpen={setIsNewDialogOpen}
-        onSuccess={(newStrategy) => setStrategies([newStrategy, ...strategies])}
+        onSuccess={() => { /* No-op, useCollection handles updates */ }}
       />
       {editingStrategy && (
         <StrategyDialog
             isOpen={!!editingStrategy}
             setIsOpen={() => setEditingStrategy(null)}
             strategy={editingStrategy}
-            onSuccess={(updatedStrategy) => setStrategies(strategies.map(s => s.id === updatedStrategy.id ? updatedStrategy : s))}
+            onSuccess={() => { /* No-op, useCollection handles updates */ }}
         />
       )}
     </>

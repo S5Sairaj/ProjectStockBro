@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BarChart3, Briefcase, FileText } from 'lucide-react';
-import { useAuth } from '@/lib/hooks/use-auth';
+import { useUser } from '@/firebase';
 import { UserNav } from '@/components/auth/UserNav';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '../ui/skeleton';
 
 export function Header() {
-  const { user, loading } = useAuth();
+  const { user, isUserLoading: loading } = useUser();
   const pathname = usePathname();
 
   const navItems = [
@@ -19,7 +19,7 @@ export function Header() {
   ];
   
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-card shadow-sm transition-colors duration-300">
+    <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm transition-colors duration-300">
       <div className="container flex h-16 max-w-7xl items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <BarChart3 className="h-6 w-6 text-primary" />

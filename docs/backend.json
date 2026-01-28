@@ -6,10 +6,6 @@
       "type": "object",
       "description": "Represents a user's profile within the StockBro application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
         "email": {
           "type": "string",
           "description": "User's email address.",
@@ -25,60 +21,28 @@
         }
       },
       "required": [
-        "id",
-        "email",
-        "firstName",
-        "lastName"
-      ]
-    },
-    "Portfolio": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Portfolio",
-      "type": "object",
-      "description": "Represents a user's stock portfolio.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Portfolio entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Portfolio)"
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the portfolio."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the portfolio."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "name"
+        "email"
       ]
     },
     "PortfolioItem": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "PortfolioItem",
       "type": "object",
-      "description": "Represents a single stock holding within a portfolio.",
+      "description": "Represents a single stock holding for a user.",
       "properties": {
-        "id": {
+        "userId": {
           "type": "string",
-          "description": "Unique identifier for the PortfolioItem entity."
+          "description": "Reference to UserProfile."
         },
-        "portfolioId": {
-          "type": "string",
-          "description": "Reference to Portfolio. (Relationship: Portfolio 1:N PortfolioItem)"
-        },
-        "stockSymbol": {
+        "symbol": {
           "type": "string",
           "description": "Stock symbol (e.g., AAPL)."
         },
-        "quantity": {
+        "name": {
+          "type": "string",
+          "description": "Name of the stock."
+        },
+        "shares": {
           "type": "number",
           "description": "Number of shares held."
         },
@@ -93,10 +57,10 @@
         }
       },
       "required": [
-        "id",
-        "portfolioId",
-        "stockSymbol",
-        "quantity",
+        "userId",
+        "symbol",
+        "name",
+        "shares",
         "purchasePrice",
         "purchaseDate"
       ]
@@ -107,13 +71,9 @@
       "type": "object",
       "description": "Represents a user's investment strategy.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the InvestmentStrategy entity."
-        },
         "userId": {
           "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N InvestmentStrategy)"
+          "description": "Reference to UserProfile."
         },
         "title": {
           "type": "string",
@@ -122,105 +82,38 @@
         "description": {
           "type": "string",
           "description": "Detailed description of the investment strategy."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time"
         }
       },
       "required": [
-        "id",
         "userId",
         "title",
-        "description"
+        "description",
+        "createdAt"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores user profile information.  The 'userId' parameter is the Firebase Authentication UID.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user, matching the Firebase Auth UID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/portfolios/{portfolioId}",
-        "definition": {
-          "entityName": "Portfolio",
-          "schema": {
-            "$ref": "#/backend/entities/Portfolio"
-          },
-          "description": "Stores portfolios belonging to a user. The 'userId' parameter ensures only the owning user can access these portfolios.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user, matching the Firebase Auth UID."
-            },
-            {
-              "name": "portfolioId",
-              "description": "The unique identifier for the portfolio."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/portfolios/{portfolioId}/portfolioItems/{portfolioItemId}",
-        "definition": {
-          "entityName": "PortfolioItem",
-          "schema": {
-            "$ref": "#/backend/entities/PortfolioItem"
-          },
-          "description": "Stores portfolio items (stock holdings) within a specific portfolio.  The 'userId' and 'portfolioId' parameters ensure only the owning user can access these portfolio items.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user, matching the Firebase Auth UID."
-            },
-            {
-              "name": "portfolioId",
-              "description": "The unique identifier for the portfolio."
-            },
-            {
-              "name": "portfolioItemId",
-              "description": "The unique identifier for the portfolio item."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/investmentStrategies/{investmentStrategyId}",
-        "definition": {
-          "entityName": "InvestmentStrategy",
-          "schema": {
-            "$ref": "#/backend/entities/InvestmentStrategy"
-          },
-          "description": "Stores investment strategies created by a user. The 'userId' parameter ensures only the owning user can access these strategies.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user, matching the Firebase Auth UID."
-            },
-            {
-              "name": "investmentStrategyId",
-              "description": "The unique identifier for the investment strategy."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (queries are not filters), and maintain data clarity. It leverages path-based ownership for user-specific data and avoids hierarchical authorization dependencies. User profiles are stored in a dedicated collection, while portfolios, portfolio items, and investment strategies are nested under the user's document, ensuring only the owning user can access them. This structure simplifies security rules by eliminating the need for `get()` calls and facilitates efficient data retrieval."
+    "/users/{userId}": {
+        "schema": { "$ref": "#/entities/UserProfile" },
+        "description": "Stores user profile information. The 'userId' parameter is the Firebase Authentication UID."
+    },
+    "/users/{userId}/portfolio/{itemId}": {
+        "schema": { "$ref": "#/entities/PortfolioItem" },
+        "description": "Stores portfolio items (stock holdings) for a user."
+    },
+    "/users/{userId}/strategies/{strategyId}": {
+        "schema": { "$ref": "#/entities/InvestmentStrategy" },
+        "description": "Stores investment strategies created by a user."
+    }
   }
 }

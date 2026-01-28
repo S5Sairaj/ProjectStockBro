@@ -9,16 +9,23 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { addStrategy, updateStrategy, type Strategy } from "@/lib/firestore-actions";
-import { useAuth } from "@/lib/hooks/use-auth";
+import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Timestamp } from "firebase/firestore";
+import { Timestamp, collection, doc } from "firebase/firestore";
 
 const formSchema = z.object({
   title: z.string().min(3, { message: "Title must be at least 3 characters." }),
   description: z.string().min(10, { message: "Description must be at least 10 characters." }),
 });
+
+export type Strategy = {
+  id?: string;
+  userId: string;
+  title: string;
+  description: string;
+  createdAt: Timestamp;
+};
 
 interface StrategyDialogProps {
   strategy?: Strategy;
@@ -29,7 +36,8 @@ interface StrategyDialogProps {
 
 export function StrategyDialog({ strategy, isOpen, setIsOpen, onSuccess }: StrategyDialogProps) {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -41,24 +49,27 @@ export function StrategyDialog({ strategy, isOpen, setIsOpen, onSuccess }: Strat
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
+    if (!user || !firestore) {
       toast({ variant: "destructive", title: "Not authenticated" });
       return;
     }
     setIsLoading(true);
     try {
-      if (strategy) {
-        await updateStrategy(strategy.id!, values.title, values.description);
-        onSuccess({ ...strategy, ...values });
+      if (strategy && strategy.id) {
+        const strategyRef = doc(firestore, `users/${user.uid}/strategies`, strategy.id);
+        updateDocumentNonBlocking(strategyRef, {
+            title: values.title,
+            description: values.description,
+        });
         toast({ title: "Success", description: "Your strategy has been updated." });
       } else {
-        await addStrategy({
+        const strategiesColRef = collection(firestore, `users/${user.uid}/strategies`);
+        addDocumentNonBlocking(strategiesColRef, {
           userId: user.uid,
           title: values.title,
           description: values.description,
+          createdAt: Timestamp.now(),
         });
-        // We can't know the ID here, so we pass back a temporary object. The view will refetch.
-        onSuccess({ ...values, userId: user.uid, id: 'temp-id', createdAt: Timestamp.now() });
         toast({ title: "Success", description: "Your new strategy has been created." });
       }
       form.reset({ title: '', description: '' });

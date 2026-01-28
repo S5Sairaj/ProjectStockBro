@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { PriceChart } from './PriceChart';
 import { AiAnalysis } from './AiAnalysis';
 import { Button } from '../ui/button';
-import { useAuth } from '@/lib/hooks/use-auth';
+import { useUser } from '@/firebase';
 import { useState } from 'react';
 import { AddStockDialog } from '../portfolio/AddStockDialog';
 import { PlusCircle } from 'lucide-react';
@@ -14,7 +14,7 @@ interface StockDetailsProps {
 }
 
 export function StockDetails({ stock }: StockDetailsProps) {
-  const { user } = useAuth();
+  const { user } = useUser();
   const [isAddStockDialogOpen, setIsAddStockDialogOpen] = useState(false);
 
   const details = [
