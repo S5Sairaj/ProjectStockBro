@@ -65,15 +65,16 @@
 
 @layer utilities {
   @keyframes rainbow-glow {
-    0% { box-shadow: 0 0 5px #ff0000, 0 0 10px #ff7f00, 0 0 15px #ffff00; }
-    20% { box-shadow: 0 0 5px #00ff00, 0 0 10px #0000ff, 0 0 15px #4b0082; }
-    40% { box-shadow: 0 0 5px #8f00ff, 0 0 10px #ff0000, 0 0 15px #ff7f00; }
-    60% { box-shadow: 0 0 5px #ffff00, 0 0 10px #00ff00, 0 0 15px #0000ff; }
-    80% { box-shadow: 0 0 5px #4b0082, 0 0 10px #8f00ff, 0 0 15px #ff0000; }
-    100% { box-shadow: 0 0 5px #ff7f00, 0 0 10px #ffff00, 0 0 15px #00ff00; }
+    0%, 100% { box-shadow: 0 0 20px 5px rgba(255, 0, 0, 0.7); }
+    14% { box-shadow: 0 0 20px 5px rgba(255, 127, 0, 0.7); }
+    28% { box-shadow: 0 0 20px 5px rgba(255, 255, 0, 0.7); }
+    42% { box-shadow: 0 0 20px 5px rgba(0, 255, 0, 0.7); }
+    57% { box-shadow: 0 0 20px 5px rgba(0, 0, 255, 0.7); }
+    71% { box-shadow: 0 0 20px 5px rgba(75, 0, 130, 0.7); }
+    85% { box-shadow: 0 0 20px 5px rgba(143, 0, 255, 0.7); }
   }
 
-  .rainbow-glow-active:active {
-    animation: rainbow-glow 0.5s linear infinite;
+  .rainbow-glow-active:hover {
+    animation: rainbow-glow 2.5s linear infinite;
   }
 }
