@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import { Skeleton } from "../ui/skeleton";
 import { AddStockDialog, type PortfolioItem } from "./AddStockDialog";
 import { mockStocks } from "@/lib/mock-data";
 import { collection, doc } from "firebase/firestore";
+import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
 
 export default function PortfolioView() {
   const { user, isUserLoading: authLoading } = useUser();
@@ -43,6 +44,7 @@ export default function PortfolioView() {
   const totalMarketValue = portfolio?.reduce((acc, item) => acc + (item.shares * currentPrice), 0) || 0;
   const totalCostBasis = portfolio?.reduce((acc, item) => acc + (item.shares * item.purchasePrice), 0) || 0;
   const totalGainLoss = totalMarketValue - totalCostBasis;
+  const stocksInLoss = portfolio?.filter(item => (item.shares * currentPrice) < (item.shares * item.purchasePrice));
   
   if (authLoading || portfolioLoading) {
     return (
@@ -60,6 +62,15 @@ export default function PortfolioView() {
 
   return (
     <>
+      {stocksInLoss && stocksInLoss.length > 0 && (
+        <Alert variant="destructive" className="mb-6">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Portfolio Alert</AlertTitle>
+          <AlertDescription>
+            You have {stocksInLoss.length} stock(s) currently at a loss: {stocksInLoss.map(s => s.symbol).join(', ')}.
+          </AlertDescription>
+        </Alert>
+      )}
       <div className="rounded-lg border">
         <Table>
           <TableHeader>

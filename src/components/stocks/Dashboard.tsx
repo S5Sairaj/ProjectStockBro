@@ -6,12 +6,16 @@ import { mockStocks } from '@/lib/mock-data';
 import { StockSearch } from '@/components/stocks/StockSearch';
 import { StockDetails } from '@/components/stocks/StockDetails';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, TrendingUp } from 'lucide-react';
+import { ArrowRight, BarChart, FileText, FlaskConical } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
+import { Checkbox } from '../ui/checkbox';
+import { CompareStocksDialog } from './CompareStocksDialog';
 
 export default function Dashboard() {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
+  const [stocksToCompare, setStocksToCompare] = useState<Stock[]>([]);
+  const [isCompareDialogOpen, setIsCompareDialogOpen] = useState(false);
 
   const handleStockSelect = (stock: Stock) => {
     setSelectedStock(stock);
@@ -20,6 +24,14 @@ export default function Dashboard() {
       detailsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  const handleCompareSelect = (stock: Stock, isSelected: boolean) => {
+    if (isSelected) {
+      setStocksToCompare([...stocksToCompare, stock]);
+    } else {
+      setStocksToCompare(stocksToCompare.filter(s => s.symbol !== stock.symbol));
+    }
+  }
 
   return (
     <div className="flex flex-col bg-background">
@@ -43,7 +55,7 @@ export default function Dashboard() {
               <StockSearch stocks={mockStocks} onStockSelect={handleStockSelect} selectedStock={selectedStock} />
             </div>
             <div className="mt-8">
-                <Button size="lg" asChild>
+                <Button size="lg" asChild className="rainbow-glow-active">
                     <Link href="/signup">
                         Get Started Free
                         <ArrowRight className="ml-2 h-5 w-5" />
@@ -59,24 +71,45 @@ export default function Dashboard() {
               <StockDetails stock={selectedStock} />
             ) : (
               <div>
-                <h2 className="text-3xl font-bold tracking-tight text-center mb-10">Popular Stocks</h2>
+                <div className="text-center mb-10">
+                    <h2 className="text-3xl font-bold tracking-tight">Popular Stocks</h2>
+                    <div className="flex justify-center gap-2 mt-4">
+                        <Button variant="outline" disabled={stocksToCompare.length < 2} onClick={() => setIsCompareDialogOpen(true)}>
+                            <BarChart className="mr-2 h-4 w-4"/>
+                            Compare Stocks ({stocksToCompare.length})
+                        </Button>
+                        <Button variant="outline">
+                            <FlaskConical className="mr-2 h-4 w-4"/>
+                            Analysis
+                        </Button>
+                    </div>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {mockStocks.slice(0, 8).map((stock) => (
-                    <Card key={stock.symbol} className="hover:border-primary transition-colors cursor-pointer bg-card/50" onClick={() => handleStockSelect(stock)}>
-                      <CardHeader className="flex flex-row items-start justify-between pb-2">
-                        <div>
-                            <CardTitle className="text-lg font-medium">{stock.symbol}</CardTitle>
-                            <p className="text-sm text-muted-foreground truncate pt-1">{stock.name}</p>
-                        </div>
-                        <div className={`text-base font-bold ${stock.analystConsensus === 'Buy' ? 'text-green-500' : stock.analystConsensus === 'Sell' ? 'text-red-500' : 'text-yellow-500'}`}>
-                            {stock.analystConsensus === 'Buy' ? '▲' : stock.analystConsensus === 'Sell' ? '▼' : '▬'}
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="text-2xl font-bold mt-2">$175.24</div>
-                        <p className="text-xs text-green-500">+1.25 (0.72%)</p>
-                      </CardContent>
-                    </Card>
+                    <div key={stock.symbol} className="relative">
+                       <div className="absolute top-2 right-2 z-10">
+                         <Checkbox 
+                            id={`compare-${stock.symbol}`}
+                            checked={stocksToCompare.some(s => s.symbol === stock.symbol)}
+                            onCheckedChange={(checked) => handleCompareSelect(stock, !!checked)}
+                         />
+                       </div>
+                      <Card className="hover:border-primary transition-colors cursor-pointer bg-card/50 h-full" onClick={() => handleStockSelect(stock)}>
+                        <CardHeader className="flex flex-row items-start justify-between pb-2">
+                          <div>
+                              <CardTitle className="text-lg font-medium">{stock.symbol}</CardTitle>
+                              <p className="text-sm text-muted-foreground truncate pt-1">{stock.name}</p>
+                          </div>
+                          <div className={`text-base font-bold ${stock.analystConsensus === 'Buy' ? 'text-green-500' : stock.analystConsensus === 'Sell' ? 'text-red-500' : 'text-yellow-500'}`}>
+                              {stock.analystConsensus === 'Buy' ? '▲' : stock.analystConsensus === 'Sell' ? '▼' : '▬'}
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="text-2xl font-bold mt-2">$175.24</div>
+                          <p className="text-xs text-green-500">+1.25 (0.72%)</p>
+                        </CardContent>
+                      </Card>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -84,6 +117,7 @@ export default function Dashboard() {
           </div>
         </section>
       </main>
+      <CompareStocksDialog isOpen={isCompareDialogOpen} setIsOpen={setIsCompareDialogOpen} stocks={stocksToCompare} />
     </div>
   );
 }
