@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Stock } from '@/lib/mock-data';
 import { mockStocks, mockIndianStocks } from '@/lib/mock-data';
 import { StockSearch } from '@/components/stocks/StockSearch';
@@ -11,12 +11,18 @@ import Link from 'next/link';
 import { CompareStocksDialog } from './CompareStocksDialog';
 import { StockCard } from './StockCard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from '../ui/skeleton';
 
 export default function Dashboard() {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [stocksToCompare, setStocksToCompare] = useState<Stock[]>([]);
   const [isCompareDialogOpen, setIsCompareDialogOpen] = useState(false);
   const allStocks = useMemo(() => [...mockStocks, ...mockIndianStocks], []);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleStockSelect = (stock: Stock) => {
     setSelectedStock(stock);
@@ -32,6 +38,42 @@ export default function Dashboard() {
     } else {
       setStocksToCompare(stocksToCompare.filter(s => s.symbol !== stock.symbol));
     }
+  }
+
+  if (!isMounted) {
+    return (
+      <div className="flex flex-col bg-background">
+        <main className="flex-1">
+          <section className="relative pt-24 pb-12 md:pt-40 md:pb-20 text-center">
+            <div className="container mx-auto max-w-4xl px-4 relative z-10">
+              <Skeleton className="h-12 md:h-16 w-1/2 mx-auto" />
+              <Skeleton className="h-6 md:h-7 w-3/4 mx-auto mt-4" />
+              <div className="mt-8 max-w-xl mx-auto">
+                <Skeleton className="h-12 w-full" />
+              </div>
+              <div className="mt-8">
+                <Skeleton className="h-12 w-40 mx-auto" />
+              </div>
+            </div>
+          </section>
+          <section id="content-section" className="py-12 md:py-20">
+            <div className="container mx-auto max-w-7xl px-4">
+                <div className="text-center mb-10">
+                    <Skeleton className="h-9 w-48 mx-auto" />
+                    <Skeleton className="h-10 w-64 mx-auto mt-4" />
+                    <div className="flex justify-center gap-2 mt-4">
+                        <Skeleton className="h-10 w-48" />
+                        <Skeleton className="h-10 w-32" />
+                    </div>
+                </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-36 w-full" />)}
+                  </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    )
   }
 
   return (
