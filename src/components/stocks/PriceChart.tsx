@@ -32,10 +32,12 @@ const calculateSMA = (data: number[], period: number): (number | null)[] => {
 const calculateEMA = (data: number[], period: number): (number | null)[] => {
   const ema: (number | null)[] = [];
   const k = 2 / (period + 1);
-  ema.push(data[0]);
-  for (let i = 1; i < data.length; i++) {
-    const nextEma = data[i] * k + ema[i - 1]! * (1 - k);
-    ema.push(parseFloat(nextEma.toFixed(2)));
+  if (data.length > 0) {
+    ema.push(data[0]);
+    for (let i = 1; i < data.length; i++) {
+      const nextEma = data[i] * k + ema[i - 1]! * (1 - k);
+      ema.push(parseFloat(nextEma.toFixed(2)));
+    }
   }
   return ema;
 };
