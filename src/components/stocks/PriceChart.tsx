@@ -6,6 +6,12 @@ import { getMockHistoricalData } from "@/lib/mock-data";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 type HistoricalData = {
   date: string;
@@ -118,6 +124,22 @@ export function PriceChart() {
           </AreaChart>
         </ChartContainer>
       </div>
+      <Accordion type="single" collapsible className="w-full mt-4">
+        <AccordionItem value="item-1">
+            <AccordionTrigger>How do these indicators work?</AccordionTrigger>
+            <AccordionContent className="space-y-4 text-muted-foreground leading-relaxed">
+                <p>Technical indicators like SMA and EMA are used by traders to better understand price trends and forecast where the price might go next. They are calculated using the stock's past prices.</p>
+                <div>
+                    <h4 className="font-semibold text-foreground mb-1">SMA (Simple Moving Average)</h4>
+                    <p>The SMA (we use a 50-day period) calculates the average price of a stock over the last 50 days. It smooths out short-term price noise and helps you see the underlying trend. If the current price is above the SMA line, it's often seen as a bullish (positive) signal. If it's below, it can be a bearish (negative) signal.</p>
+                </div>
+                 <div>
+                    <h4 className="font-semibold text-foreground mb-1">EMA (Exponential Moving Average)</h4>
+                    <p>The EMA (we use a 20-day period) is another type of moving average. However, it gives more importance to the most recent prices. This makes it react more quickly to new information than the SMA. Traders use the EMA to spot potential trend changes sooner.</p>
+                </div>
+            </AccordionContent>
+        </AccordionItem>
+    </Accordion>
     </div>
   );
 }
