@@ -24,6 +24,17 @@ export const mockStocks: Stock[] = [
   { symbol: 'PFE', name: 'Pfizer Inc.', exchange: 'NYSE', price: 28.31, change: -0.12, changePercent: -0.42, marketCap: '160B', peRatio: 15.3, dividendYield: 5.9, analystConsensus: 'Sell' },
 ];
 
+export const mockIndianStocks: Stock[] = [
+    { symbol: 'RELIANCE.NS', name: 'Reliance Industries Ltd.', exchange: 'NSE', price: 2850.00, change: 15.50, changePercent: 0.55, marketCap: '19.3T', peRatio: 28.5, dividendYield: 0.3, analystConsensus: 'Buy' },
+    { symbol: 'TCS.NS', name: 'Tata Consultancy Services', exchange: 'NSE', price: 3850.75, change: -20.10, changePercent: -0.52, marketCap: '13.9T', peRatio: 30.2, dividendYield: 1.2, analystConsensus: 'Buy' },
+    { symbol: 'HDFCBANK.NS', name: 'HDFC Bank Ltd.', exchange: 'NSE', price: 1530.25, change: 5.80, changePercent: 0.38, marketCap: '11.6T', peRatio: 19.8, dividendYield: 1.0, analystConsensus: 'Hold' },
+    { symbol: 'INFY.NS', name: 'Infosys Ltd.', exchange: 'NSE', price: 1505.50, change: 10.25, changePercent: 0.68, marketCap: '6.3T', peRatio: 24.1, dividendYield: 1.8, analystConsensus: 'Buy' },
+    { symbol: 'ICICIBANK.NS', name: 'ICICI Bank Ltd.', exchange: 'NSE', price: 1120.00, change: -8.45, changePercent: -0.75, marketCap: '7.8T', peRatio: 18.5, dividendYield: 0.7, analystConsensus: 'Buy' },
+    { symbol: 'HINDUNILVR.NS', name: 'Hindustan Unilever Ltd.', exchange: 'NSE', price: 2380.15, change: 12.90, changePercent: 0.54, marketCap: '5.6T', peRatio: 56.7, dividendYield: 1.6, analystConsensus: 'Hold' },
+    { symbol: 'SBIN.NS', name: 'State Bank of India', exchange: 'NSE', price: 830.60, change: 4.10, changePercent: 0.50, marketCap: '7.4T', peRatio: 10.9, dividendYield: 1.6, analystConsensus: 'Buy' },
+    { symbol: 'BHARTIARTL.NS', name: 'Bharti Airtel Ltd.', exchange: 'NSE', price: 1385.20, change: -15.80, changePercent: -1.13, marketCap: '8.3T', peRatio: 65.4, dividendYield: 0.3, analystConsensus: 'Sell' },
+];
+
 
 export function getMockHistoricalData() {
   const data = [];

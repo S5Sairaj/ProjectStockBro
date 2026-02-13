@@ -105,9 +105,9 @@ export default function PortfolioView() {
                       <div className="text-sm text-muted-foreground">{item.name}</div>
                     </TableCell>
                     <TableCell className="text-right">{item.shares}</TableCell>
-                    <TableCell className="text-right">${item.purchasePrice.toFixed(2)}</TableCell>
-                    <TableCell className="text-right">${item.currentPrice.toFixed(2)}</TableCell>
-                    <TableCell className="text-right">${item.marketValue.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">{item.purchasePrice.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">{item.currentPrice.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">{item.marketValue.toFixed(2)}</TableCell>
                     <TableCell className={`text-right font-medium ${item.gainLoss >= 0 ? 'text-green-500' : 'text-red-500'}`}>
                       {item.gainLoss.toFixed(2)}
                     </TableCell>
@@ -142,8 +142,8 @@ export default function PortfolioView() {
           <TableFooter>
             <TableRow>
               <TableCell colSpan={4} className="font-bold">Totals</TableCell>
-              <TableCell className="text-right font-bold">${totalMarketValue.toFixed(2)}</TableCell>
-              <TableCell className={`text-right font-bold ${totalGainLoss >= 0 ? 'text-green-500' : 'text-red-500'}`}>${totalGainLoss.toFixed(2)}</TableCell>
+              <TableCell className="text-right font-bold">{totalMarketValue.toFixed(2)}</TableCell>
+              <TableCell className={`text-right font-bold ${totalGainLoss >= 0 ? 'text-green-500' : 'text-red-500'}`}>{totalGainLoss.toFixed(2)}</TableCell>
               <TableCell></TableCell>
             </TableRow>
           </TableFooter>

@@ -51,7 +51,7 @@ export function StockDetails({ stock }: StockDetailsProps) {
             <h2 className="text-3xl font-bold tracking-tight">{stock.name} ({stock.symbol})</h2>
             {livePriceData ? (
                 <div className="flex items-baseline gap-2 mt-2">
-                    <p className="text-3xl font-bold">${livePriceData.price.toFixed(2)}</p>
+                    <p className="text-3xl font-bold">{livePriceData.price.toFixed(2)}</p>
                     <p className={cn(
                         "text-lg font-medium",
                         livePriceData.change >= 0 ? "text-green-500" : "text-red-500"

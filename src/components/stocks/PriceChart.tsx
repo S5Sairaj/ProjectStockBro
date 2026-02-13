@@ -105,7 +105,7 @@ export function PriceChart() {
               axisLine={false}
               tickMargin={8}
               domain={['dataMin - 20', 'dataMax + 20']}
-              tickFormatter={(value) => `$${value}`}
+              tickFormatter={(value) => `${value}`}
             />
             <Tooltip
               content={<ChartTooltipContent indicator="dot" />}

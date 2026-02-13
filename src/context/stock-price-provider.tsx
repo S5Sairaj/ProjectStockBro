@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { mockStocks } from '@/lib/mock-data';
+import { mockStocks, mockIndianStocks } from '@/lib/mock-data';
 
 interface StockPrice {
   price: number;
@@ -19,7 +19,8 @@ const StockPriceContext = createContext<StockPriceContextType | undefined>(undef
 export function StockPriceProvider({ children }: { children: ReactNode }) {
   const [prices, setPrices] = useState<Record<string, StockPrice>>(() => {
     const initialPrices: Record<string, StockPrice> = {};
-    mockStocks.forEach(stock => {
+    const allStocks = [...mockStocks, ...mockIndianStocks];
+    allStocks.forEach(stock => {
       initialPrices[stock.symbol] = {
         price: stock.price,
         change: stock.change,
@@ -34,9 +35,10 @@ export function StockPriceProvider({ children }: { children: ReactNode }) {
     const interval = setInterval(() => {
       setPrices(currentPrices => {
         const newPrices = { ...currentPrices };
+        const allStocks = [...mockStocks, ...mockIndianStocks];
         for (const symbol in newPrices) {
           const oldPriceData = newPrices[symbol];
-          const stock = mockStocks.find(s => s.symbol === symbol);
+          const stock = allStocks.find(s => s.symbol === symbol);
           if (!stock) continue;
 
           // Fluctuate price

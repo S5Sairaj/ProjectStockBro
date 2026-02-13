@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { Stock } from '@/lib/mock-data';
-import { mockStocks } from '@/lib/mock-data';
+import { mockStocks, mockIndianStocks } from '@/lib/mock-data';
 import { StockSearch } from '@/components/stocks/StockSearch';
 import { StockDetails } from '@/components/stocks/StockDetails';
 import { Button } from '@/components/ui/button';
@@ -10,11 +10,13 @@ import { ArrowRight, BarChart, FlaskConical } from 'lucide-react';
 import Link from 'next/link';
 import { CompareStocksDialog } from './CompareStocksDialog';
 import { StockCard } from './StockCard';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Dashboard() {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [stocksToCompare, setStocksToCompare] = useState<Stock[]>([]);
   const [isCompareDialogOpen, setIsCompareDialogOpen] = useState(false);
+  const allStocks = useMemo(() => [...mockStocks, ...mockIndianStocks], []);
 
   const handleStockSelect = (stock: Stock) => {
     setSelectedStock(stock);
@@ -51,7 +53,7 @@ export default function Dashboard() {
               AI-Powered Stock Analysis and Portfolio Management
             </p>
             <div className="mt-8 max-w-xl mx-auto">
-              <StockSearch stocks={mockStocks} onStockSelect={handleStockSelect} selectedStock={selectedStock} />
+              <StockSearch stocks={allStocks} onStockSelect={handleStockSelect} selectedStock={selectedStock} />
             </div>
             <div className="mt-8">
                 <Button size="lg" asChild className="white-glow-active">
@@ -69,13 +71,17 @@ export default function Dashboard() {
             {selectedStock ? (
               <StockDetails stock={selectedStock} />
             ) : (
-              <div>
+              <Tabs defaultValue="popular">
                 <div className="text-center mb-10">
-                    <h2 className="text-3xl font-bold tracking-tight">Popular Stocks</h2>
+                    <h2 className="text-3xl font-bold tracking-tight">Browse Stocks</h2>
+                    <TabsList className="mt-4">
+                      <TabsTrigger value="popular">Popular Stocks</TabsTrigger>
+                      <TabsTrigger value="indian">Indian Stocks</TabsTrigger>
+                    </TabsList>
                     <div className="flex justify-center gap-2 mt-4">
                         <Button variant="outline" disabled={stocksToCompare.length < 2} onClick={() => setIsCompareDialogOpen(true)}>
                             <BarChart className="mr-2 h-4 w-4"/>
-                            Compare Stocks ({stocksToCompare.length})
+                            Compare Selected ({stocksToCompare.length})
                         </Button>
                         <Button variant="outline">
                             <FlaskConical className="mr-2 h-4 w-4"/>
@@ -83,18 +89,33 @@ export default function Dashboard() {
                         </Button>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {mockStocks.slice(0, 8).map((stock) => (
-                    <StockCard 
-                      key={stock.symbol}
-                      stock={stock}
-                      handleStockSelect={handleStockSelect}
-                      handleCompareSelect={handleCompareSelect}
-                      isSelectedForCompare={stocksToCompare.some(s => s.symbol === stock.symbol)}
-                    />
-                  ))}
-                </div>
-              </div>
+                <TabsContent value="popular">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {mockStocks.slice(0, 8).map((stock) => (
+                      <StockCard 
+                        key={stock.symbol}
+                        stock={stock}
+                        handleStockSelect={handleStockSelect}
+                        handleCompareSelect={handleCompareSelect}
+                        isSelectedForCompare={stocksToCompare.some(s => s.symbol === stock.symbol)}
+                      />
+                    ))}
+                  </div>
+                </TabsContent>
+                <TabsContent value="indian">
+                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {mockIndianStocks.map((stock) => (
+                      <StockCard 
+                        key={stock.symbol}
+                        stock={stock}
+                        handleStockSelect={handleStockSelect}
+                        handleCompareSelect={handleCompareSelect}
+                        isSelectedForCompare={stocksToCompare.some(s => s.symbol === stock.symbol)}
+                      />
+                    ))}
+                  </div>
+                </TabsContent>
+              </Tabs>
             )}
           </div>
         </section>

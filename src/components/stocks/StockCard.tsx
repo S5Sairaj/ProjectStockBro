@@ -57,7 +57,7 @@ export function StockCard({ stock, handleStockSelect, handleCompareSelect, isSel
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold mt-2">${livePriceData.price.toFixed(2)}</div>
+                    <div className="text-2xl font-bold mt-2">{livePriceData.price.toFixed(2)}</div>
                     <p className={cn("text-xs", priceColor)}>
                         {livePriceData.change >= 0 ? '+' : ''}{livePriceData.change.toFixed(2)} ({livePriceData.changePercent.toFixed(2)}%)
                     </p>
