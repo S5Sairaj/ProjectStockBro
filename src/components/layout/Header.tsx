@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Briefcase, FileText } from 'lucide-react';
+import { BarChart3, Briefcase, FileText, Star, BookOpen } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { UserNav } from '@/components/auth/UserNav';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,8 @@ export function Header() {
   const navItems = [
     { href: '/portfolio', label: 'Portfolio', icon: Briefcase },
     { href: '/strategies', label: 'Strategies', icon: FileText },
+    { href: '/recommendations', label: 'Recommendations', icon: Star },
+    { href: '/tutorial', label: 'Tutorial', icon: BookOpen },
   ];
   
   return (
@@ -50,7 +52,7 @@ export function Header() {
                 <Button variant="ghost" asChild>
                   <Link href="/login">Login</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild className="white-glow-active">
                   <Link href="/signup">Sign Up</Link>
                 </Button>
               </>

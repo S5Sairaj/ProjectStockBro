@@ -1,7 +1,7 @@
 "use client";
 
 import { signOut } from "firebase/auth";
-import { Briefcase, CircleUser, FileText, LogOut } from "lucide-react";
+import { Briefcase, CircleUser, FileText, LogOut, Star, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -75,6 +75,18 @@ export function UserNav() {
             <Link href="/strategies">
               <FileText className="mr-2 h-4 w-4" />
               <span>Strategies</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/recommendations">
+              <Star className="mr-2 h-4 w-4" />
+              <span>Recommendations</span>
+            </Link>
+          </DropdownMenuItem>
+           <DropdownMenuItem asChild>
+            <Link href="/tutorial">
+              <BookOpen className="mr-2 h-4 w-4" />
+              <span>Tutorial</span>
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
