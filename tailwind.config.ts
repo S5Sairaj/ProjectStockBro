@@ -65,6 +65,13 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+        /* Neon custom colors */
+        neon: {
+          green: 'hsl(var(--neon-green))',
+          blue: 'hsl(var(--neon-blue))',
+          purple: 'hsl(var(--neon-purple))',
+          red: 'hsl(var(--neon-red))',
+        }
       },
       borderRadius: {
         lg: 'var(--radius)',

@@ -4,6 +4,8 @@ import { Header } from '@/components/layout/Header';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { StockPriceProvider } from '@/context/stock-price-provider';
+import { ThemeProvider } from '@/components/theme-provider';
+import { Chatbot } from '@/components/ui/chatbot';
 
 export const metadata: Metadata = {
   title: 'StockBro',
@@ -16,22 +18,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <FirebaseClientProvider>
-          <StockPriceProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <FirebaseClientProvider>
+            <StockPriceProvider>
             <div className="relative flex min-h-screen w-full flex-col">
               <Header />
               <main className="flex-1">{children}</main>
             </div>
             <Toaster />
+            <Chatbot />
           </StockPriceProvider>
         </FirebaseClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

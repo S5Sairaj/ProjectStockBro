@@ -83,9 +83,9 @@ export default function PortfolioView() {
           </AlertDescription>
         </Alert>
       )}
-      <div className="rounded-lg border">
+      <div className="glass-card rounded-2xl overflow-hidden">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-black/20 border-b border-white/5">
             <TableRow>
               <TableHead>Stock</TableHead>
               <TableHead className="text-right">Shares</TableHead>
